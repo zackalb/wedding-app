@@ -6,7 +6,7 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 const connectionString =
-  process.env.DATABASE_URL || "mysql://root:@localhost:3306/wedding_db";
+  process.env.DATABASE_URL || "mysql://root:@127.0.0.1:3306/wedding_db";
 
 const adapter = new PrismaMariaDb(connectionString);
 

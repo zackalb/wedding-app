@@ -4,7 +4,11 @@ import { useState } from "react";
 import { siteConfig } from "@/config/site";
 import { HelpCircle, ChevronDown } from "lucide-react";
 
-export function FaqSection() {
+export function FaqSection({
+  faqs = siteConfig.faqs,
+}: {
+  faqs?: { question: string; answer: string }[];
+}) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const toggleFaq = (index: number) => {
@@ -15,7 +19,7 @@ export function FaqSection() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: siteConfig.faqs.map((faq) => ({
+    mainEntity: faqs.map((faq) => ({
       "@type": "Question",
       name: faq.question,
       acceptedAnswer: {
@@ -50,7 +54,7 @@ export function FaqSection() {
 
         {/* Accordion List */}
         <div className="space-y-4">
-          {siteConfig.faqs.map((faq, index) => {
+          {faqs.map((faq, index) => {
             const isOpen = openIndex === index;
             return (
               <div

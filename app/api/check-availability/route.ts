@@ -53,12 +53,12 @@ export async function GET(request: NextRequest) {
         isDateBooked = true;
         blockedReason = blockedDate.reason || "Tanggal dikunci / kuota penuh";
       } else {
-        // 2. Cek tabel bookings dengan status CONFIRMED atau PENDING
+        // 2. Cek tabel bookings dengan status aktif/terkonfirmasi
         const activeBooking = await prisma.booking.findFirst({
           where: {
             eventDate: selectedDate,
             status: {
-              in: ["CONFIRMED", "PENDING"],
+              in: ["CONFIRMED", "PENDING", "DP_LOCKED", "IN_PROGRESS", "WEDDING_DAY"],
             },
           },
           select: {
@@ -111,7 +111,7 @@ export async function GET(request: NextRequest) {
         const altBooking = await prisma.booking.findFirst({
           where: {
             eventDate: altDate,
-            status: { in: ["CONFIRMED", "PENDING"] },
+            status: { in: ["CONFIRMED", "PENDING", "DP_LOCKED", "IN_PROGRESS", "WEDDING_DAY"] },
           },
         });
 

@@ -22,6 +22,40 @@ import { TestimonialSection } from "@/components/landing/TestimonialSection";
 import { FaqSection } from "@/components/landing/FaqSection";
 import { CtaBanner } from "@/components/landing/CtaBanner";
 import { Footer } from "@/components/landing/Footer";
+import { siteConfig } from "@/config/site";
+
+async function DynamicHero() {
+  await connection();
+  let cmsHero = undefined;
+  try {
+    const heroSetting = await prisma.systemSetting.findUnique({
+      where: { key: "cms_hero" },
+    });
+    if (heroSetting?.value) {
+      cmsHero = JSON.parse(heroSetting.value);
+    }
+  } catch {
+    // fallback to default Hero
+  }
+  return <Hero cmsHero={cmsHero} />;
+}
+
+async function DynamicFaq() {
+  await connection();
+  let faqs = siteConfig.faqs;
+  try {
+    const dbFaqs = await prisma.faqItem.findMany({
+      where: { isActive: true },
+      orderBy: { order: "asc" },
+    });
+    if (dbFaqs && dbFaqs.length > 0) {
+      faqs = dbFaqs.map((f) => ({ question: f.question, answer: f.answer }));
+    }
+  } catch {
+    // fallback to siteConfig.faqs
+  }
+  return <FaqSection faqs={faqs} />;
+}
 
 async function getLandingData() {
   try {
@@ -159,7 +193,9 @@ export default function LandingPage() {
       <Navbar />
 
       <main className="flex-1">
-        <Hero />
+        <Suspense fallback={<Hero />}>
+          <DynamicHero />
+        </Suspense>
         <DateCheckerWidget />
 
         {/* 2 & 4. Data-driven Catalog, Calculator, Gallery & Testimonials */}
@@ -172,7 +208,9 @@ export default function LandingPage() {
         <MobileAppShowcase />
 
         {/* 4. Bukti Sosial, FAQ & Penutup */}
-        <FaqSection />
+        <Suspense fallback={<FaqSection />}>
+          <DynamicFaq />
+        </Suspense>
         <CtaBanner />
       </main>
 
